@@ -1,0 +1,172 @@
+\section{Analysis of MarginMatch and of the Countermeasure}\label{sec:analysis}
+
+\subsection{Experimental setup}\label{sec:setup}
+We study two regimes. In the main, \emph{strong-backdoor} regime the attacker poisons 20\% of each training batch and trains for 1500 Adam steps; in the \emph{weak-backdoor} regime it poisons 10\% and trains for 800 steps. In both, the QNN has six layers and is trained on 4000 images with batch size 64 and learning rate 0.05. For every combination of three triggers and the attackers, the attacker trains one victim model per random seed: ten seeds and four attackers (baseline, MarginMatch, NoiseMatch and EntropyMatch, Section~\ref{sec:em}) in the strong regime, which gives 120 victim models, and five seeds and the first three attackers in the weak regime (45 models). Independently, the defender trains its shadow model with the same poisoning rate and number of steps on 4000 different images, and it holds 800 clean calibration images, 500 clean images for blending and 300 further clean images for training the shadow detectors, all disjoint from the attacker's data; the shadow's triggered examples are built from its own training images.
+
+Clean accuracy (CA) is measured on 800 test images and ASR on 600 test images of the non-target classes, both on the deployed model, that is, under device noise at $\lambda=1$ with 1024 shots. The detectors are evaluated on 300 clean test images and on up to 300 triggered test images that the deployed model actually sends to the target class. We report the area under the ROC curve (AUROC; 0.5 is chance) and the true positive rate at a 5\% false positive rate (TPR@5\%; the threshold is the 95th percentile of the clean test scores themselves, so this is an optimistic estimate for a deployed detector). To separate what a detector could learn from what our detectors do learn, we also report an \emph{oracle} AUROC: a logistic regression trained and tested with five-fold cross-validation on the victim's own clean and triggered features. The oracle uses labels the defender does not have, so it is an upper bound on what the features contain, not a usable detector. We report means and standard deviations over seeds, and we compare each adaptive attacker with the baseline by a two-sided Wilcoxon signed-rank test on the 30 pairs of runs that share seed and trigger. As runs with the same seed are not independent, we repeated the main tests on the ten per-seed means, with the same conclusions (e.g.\ MarginMatch lowers the margin detector in 9 of 10 seeds, $p=0.004$). One job (victim, shadow model and all detectors) took 5--17 minutes on one CPU core.
+
+\subsection{Attack success and clean accuracy}
+Table~\ref{tab:main} gives the strong-regime results per trigger and attacker. The plain backdoor reaches an ASR of $91\%$ at a clean accuracy of $64\%$ under device noise (pooled over triggers). MarginMatch and NoiseMatch keep most of the attack (ASR 88\%, a significant drop of 3 points, Table~\ref{tab:stats}) at a similar or slightly higher clean accuracy (65\% and 66\%). Matching the margins of triggered inputs to those of clean inputs therefore costs the attacker almost nothing in this regime, which mirrors the classical result of Peng et al.\ \cite{peng2024adaptive}.
+
+\begin{table}[t]
+\centering
+\caption{Strong-backdoor regime (20\% poisoning). Clean accuracy (CA, \%), attack success rate (ASR, \%), mean per-class standardised margin of triggered inputs ($\bar z_m$; positive means more confident than clean inputs of the same predicted class) and detection AUROC of the shadow-trained detectors and of faithful STRIP on the deployed, noisy QNN. Mean$\pm$std over ten seeds; the last block pools the three triggers (30 runs; population std).}
+\label{tab:main}
+\small
+\begin{tabular}{llrrrcccc}
+\toprule
+Trigger & Attacker & CA & ASR & $\bar z_m$ & Margin & Noise resp. & STRIP & Counterm. \\
+\midrule
+Patch & Baseline & 67$\pm$3 & 90$\pm$6 & +0.58 & 0.67$\pm$0.07 & 0.68$\pm$0.10 & 0.85$\pm$0.13 & 0.76$\pm$0.14 \\
+ & MarginMatch & 66$\pm$5 & 87$\pm$5 & +0.24 & 0.59$\pm$0.04 & 0.62$\pm$0.07 & 0.74$\pm$0.13 & 0.64$\pm$0.13 \\
+ & NoiseMatch & 67$\pm$5 & 89$\pm$2 & +0.19 & 0.57$\pm$0.06 & 0.61$\pm$0.07 & 0.73$\pm$0.13 & 0.60$\pm$0.14 \\
+ & EntropyMatch & 69$\pm$5 & 86$\pm$3 & +0.37 & 0.60$\pm$0.07 & 0.63$\pm$0.08 & 0.66$\pm$0.11 & 0.59$\pm$0.10 \\
+\midrule
+UAP & Baseline & 62$\pm$5 & 94$\pm$3 & +0.81 & 0.71$\pm$0.11 & 0.70$\pm$0.13 & 0.88$\pm$0.10 & 0.79$\pm$0.16 \\
+ & MarginMatch & 64$\pm$5 & 90$\pm$4 & +0.34 & 0.62$\pm$0.08 & 0.63$\pm$0.09 & 0.82$\pm$0.11 & 0.74$\pm$0.10 \\
+ & NoiseMatch & 68$\pm$4 & 89$\pm$4 & +0.25 & 0.58$\pm$0.08 & 0.62$\pm$0.08 & 0.78$\pm$0.09 & 0.68$\pm$0.09 \\
+ & EntropyMatch & 72$\pm$5 & 88$\pm$6 & +0.17 & 0.57$\pm$0.07 & 0.56$\pm$0.07 & 0.66$\pm$0.15 & 0.58$\pm$0.10 \\
+\midrule
+Q-FGSM-v & Baseline & 62$\pm$3 & 88$\pm$6 & +0.08 & 0.56$\pm$0.05 & 0.56$\pm$0.06 & 0.77$\pm$0.05 & 0.62$\pm$0.08 \\
+ & MarginMatch & 65$\pm$4 & 85$\pm$6 & +0.03 & 0.54$\pm$0.04 & 0.55$\pm$0.05 & 0.76$\pm$0.06 & 0.60$\pm$0.10 \\
+ & NoiseMatch & 64$\pm$6 & 85$\pm$6 & 0.00 & 0.52$\pm$0.04 & 0.55$\pm$0.05 & 0.73$\pm$0.08 & 0.61$\pm$0.07 \\
+ & EntropyMatch & 67$\pm$8 & 74$\pm$8 & $-$0.13 & 0.48$\pm$0.05 & 0.51$\pm$0.08 & 0.58$\pm$0.14 & 0.54$\pm$0.07 \\
+\midrule
+All & Baseline & 64$\pm$4 & 91$\pm$6 & +0.49 & 0.65$\pm$0.11 & 0.65$\pm$0.12 & 0.83$\pm$0.11 & 0.72$\pm$0.15 \\
+ & MarginMatch & 65$\pm$5 & 88$\pm$6 & +0.20 & 0.58$\pm$0.06 & 0.60$\pm$0.08 & 0.77$\pm$0.11 & 0.66$\pm$0.12 \\
+ & NoiseMatch & 66$\pm$5 & 88$\pm$5 & +0.15 & 0.56$\pm$0.07 & 0.59$\pm$0.07 & 0.75$\pm$0.10 & 0.63$\pm$0.11 \\
+ & EntropyMatch & 69$\pm$6 & 83$\pm$8 & +0.14 & 0.55$\pm$0.08 & 0.57$\pm$0.09 & 0.63$\pm$0.14 & 0.57$\pm$0.10 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Do triggered inputs differ in confidence?}
+The column $\bar z_m$ in Table~\ref{tab:main} shows that, with a strong backdoor, triggered inputs are \emph{more} confident than clean inputs that the model assigns to the same class: their standardised margin is $+0.58$ (patch), $+0.81$ (UAP) and $+0.08$ (Q-FGSM-v) on average, and the mean margin of triggered inputs is 0.095 against 0.060 for clean inputs. The defender's shadow model shows the same direction ($+0.61$), which is what lets the shadow-trained detectors work. MarginMatch reduces the shift to $+0.20$ and NoiseMatch to $+0.15$, so the attacker removes most of the confidence difference it was designed to remove. Interestingly, MarginMatch closes the gap mainly by making clean inputs more confident (mean clean margin 0.060 to 0.078) while the triggered margins barely change (0.095 to 0.094), which is consistent with its slightly higher clean accuracy. The Q-FGSM-v trigger produces almost no confidence shift even without an adaptive attack, which is why all confidence-based detectors are weakest on it. Section~\ref{sec:weak} shows that the direction is reversed for a weak backdoor.
+
+\subsection{Detection of the plain backdoor}
+Fig.~\ref{fig:auroc}(a) and Table~\ref{tab:main} show that, against the plain backdoor, all detectors work, but none works well. The margin and noise-response detectors both reach an AUROC of $0.65$ (pooled), the STRIP-inspired countermeasure $0.72$, and faithful STRIP is the strongest with $0.83$ (0.77 for Q-FGSM-v to 0.88 for UAP). At a 5\% false alarm rate, the margin and noise-response detectors catch 12\% and 13\% of triggered inputs, the countermeasure 22\% and STRIP 28\% (Table~\ref{tab:tpr}). The oracle AUROCs (Table~\ref{tab:ctrl}) are close to the shadow-trained ones (0.65 for the margin, 0.69 for the noise response), so the shadow model transfers well when the trigger behaves like the shadow's; the remaining gap to perfect detection is a property of the noisy, low-contrast QNN outputs (mean clean margin 0.06), not of the training of the detectors.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fig_auroc.pdf}
+\caption{Detection AUROC of the five detectors against the attackers, pooled over the three triggers and the seeds (error bars: standard deviation), for (a) the strong-backdoor regime (ten seeds, four attackers) and (b) the weak-backdoor regime (five seeds, three attackers). The dashed line is chance level.}
+\label{fig:auroc}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{True positive rate (\%) at 5\% false positive rate in the strong-backdoor regime, pooled over triggers and seeds. A random detector reaches 5\%.}
+\label{tab:tpr}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Attacker & Margin & Noise resp. & Residual & STRIP & Counterm. \\
+\midrule
+Baseline & 12$\pm$13 & 13$\pm$13 & 11$\pm$9 & 28$\pm$31 & 22$\pm$23 \\
+MarginMatch & 6$\pm$4 & 8$\pm$6 & 8$\pm$7 & 16$\pm$17 & 13$\pm$14 \\
+NoiseMatch & 5$\pm$4 & 7$\pm$4 & 8$\pm$5 & 11$\pm$11 & 9$\pm$6 \\
+EntropyMatch & 7$\pm$8 & 8$\pm$9 & 7$\pm$6 & 7$\pm$8 & 7$\pm$6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Evasion by MarginMatch and NoiseMatch}
+MarginMatch lowers the AUROC of the margin detector from 0.65 to 0.58 and of the noise-response detector from 0.65 to 0.60; NoiseMatch lowers them to 0.56 and 0.59. All four drops are significant at the 5\% level without correction for multiple comparisons (Table~\ref{tab:stats}; $p\le0.03$); after a Holm correction over these four tests the margin drops remain significant ($p<0.001$), whereas the noise-response drops do not (Holm-adjusted $p=0.056$). The AUROCs stay above 0.5. At the 5\% operating point both detectors fall from 12--13\% to 5--8\% TPR, close to the rate of a random detector. The margin oracle falls likewise (0.65 to 0.57 and 0.56), so this is not a weakness of our detectors. NoiseMatch is barely stronger than MarginMatch against the noise-response detector (0.59 against 0.60); matching the noiseless margin already removes most of what the noise detector reads. The adaptive attacker therefore largely evades confidence- and noise-based input-level detection while keeping an ASR of 88\% and the clean accuracy of the plain backdoor, which answers the first part of RQ1 positively for the attacker.
+
+\begin{table}[t]
+\centering
+\caption{Paired comparison of each adaptive attacker with the baseline in the strong regime (30 pairs with the same seed and trigger): mean difference (CA and ASR in percentage points, detectors in AUROC) and two-sided Wilcoxon signed-rank $p$-value (uncorrected); $^{*}$ marks $p<0.05$.}
+\label{tab:stats}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{MarginMatch} & \multicolumn{2}{c}{NoiseMatch} & \multicolumn{2}{c}{EntropyMatch} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Metric & $\Delta$ & $p$ & $\Delta$ & $p$ & $\Delta$ & $p$ \\
+\midrule
+CA & +1 & 0.299 & +2$^{*}$ & 0.044 & +5$^{*}$ & 0.001 \\
+ASR & $-$3$^{*}$ & $<$0.001 & $-$3$^{*}$ & $<$0.001 & $-$8$^{*}$ & $<$0.001 \\
+Margin & $-$0.07$^{*}$ & $<$0.001 & $-$0.09$^{*}$ & $<$0.001 & $-$0.10$^{*}$ & $<$0.001 \\
+Noise resp. & $-$0.04$^{*}$ & 0.028 & $-$0.06$^{*}$ & 0.029 & $-$0.08$^{*}$ & 0.002 \\
+Residual & $-$0.02 & 0.198 & $-$0.02 & 0.360 & $-$0.05$^{*}$ & 0.015 \\
+STRIP & $-$0.06 & 0.052 & $-$0.08$^{*}$ & 0.001 & $-$0.20$^{*}$ & $<$0.001 \\
+Counterm. & $-$0.06$^{*}$ & 0.031 & $-$0.09$^{*}$ & 0.001 & $-$0.15$^{*}$ & $<$0.001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Does the noise response add anything beyond confidence?}
+Table~\ref{tab:ctrl} addresses RQ2. In the strong regime the noise response carries some information beyond confidence: after removing what the dose-1 margin explains, the oracle still reaches 0.62 and the shadow-trained residual detector 0.59; on margin-matched pairs (nearest-neighbour matching with a caliper of 0.03, 136--283 pairs per run, 215 on average for the plain backdoor) the noise-response detector reaches 0.58. This residual signal is small, and MarginMatch and NoiseMatch do not change it significantly (residual AUROC $-0.02$, $p\ge0.19$), because they only target margins; EntropyMatch, which changes the model more, does lower it ($-0.05$, $p=0.015$). A noise-based detector thus adds a small signal on top of confidence that survives margin-only attackers, but most of what it detects is confidence: at $\lambda=3,5,7$ all predictions move towards the uniform distribution, and the margin at $\lambda=1$ already explains most of the difference between clean and triggered inputs.
+
+\begin{table}[t]
+\centering
+\caption{Information beyond confidence: AUROC of the shadow-trained noise-response detector, of the same detector after removing what the dose-1 margin explains (residual), and on margin-matched pairs, plus oracle AUROCs (an upper bound, not a detector). Pooled over triggers and seeds.}
+\label{tab:ctrl}
+\small
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{3}{c}{Shadow-trained detector} & \multicolumn{3}{c}{Oracle} \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+Regime & Attacker & Noise resp. & Residual & Matched & Margin & Noise resp. & Residual \\
+\midrule
+Strong (20\%) & Baseline & 0.65$\pm$0.12 & 0.59$\pm$0.09 & 0.58$\pm$0.08 & 0.65$\pm$0.10 & 0.69$\pm$0.11 & 0.62$\pm$0.09 \\
+ & MarginMatch & 0.60$\pm$0.08 & 0.57$\pm$0.08 & 0.58$\pm$0.07 & 0.57$\pm$0.08 & 0.65$\pm$0.07 & 0.62$\pm$0.06 \\
+ & NoiseMatch & 0.59$\pm$0.07 & 0.57$\pm$0.05 & 0.57$\pm$0.06 & 0.56$\pm$0.07 & 0.63$\pm$0.05 & 0.61$\pm$0.05 \\
+ & EntropyMatch & 0.57$\pm$0.09 & 0.55$\pm$0.06 & 0.56$\pm$0.07 & 0.57$\pm$0.07 & 0.63$\pm$0.06 & 0.59$\pm$0.06 \\
+\midrule
+Weak (10\%) & Baseline & 0.56$\pm$0.10 & 0.50$\pm$0.05 & 0.52$\pm$0.05 & 0.62$\pm$0.05 & 0.66$\pm$0.06 & 0.59$\pm$0.05 \\
+ & MarginMatch & 0.55$\pm$0.05 & 0.54$\pm$0.03 & 0.53$\pm$0.02 & 0.53$\pm$0.06 & 0.62$\pm$0.05 & 0.59$\pm$0.04 \\
+ & NoiseMatch & 0.57$\pm$0.06 & 0.54$\pm$0.04 & 0.54$\pm$0.04 & 0.57$\pm$0.06 & 0.63$\pm$0.07 & 0.58$\pm$0.05 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{The countermeasure}
+Against the plain backdoor and against attackers that only know the margin and noise detectors, faithful STRIP is the best detector: its AUROC falls from 0.83 to 0.77 (MarginMatch, $p=0.052$) and 0.75 (NoiseMatch, $p=0.001$), and it keeps a TPR@5\% of 16\% and 11\%. STRIP measures how stable a prediction stays when the input is blended with clean images; this stability is related to the margin, which may explain the small, non-significant drop under MarginMatch, but it is not fully determined by it, because a trigger that dominates the circuit keeps its prediction under blending even when its noiseless margin looks normal. Our STRIP-inspired countermeasure, which combines four blending statistics with a shadow-trained logistic regression, is weaker than faithful STRIP against every attacker (0.72, 0.66, 0.63). This is not only a transfer problem: even an oracle on the victim's labelled countermeasure features reaches only 0.78 against the plain backdoor. A likely reason is that the countermeasure standardises its features per predicted class, whereas faithful STRIP compares triggered inputs, all predicted as $y_t$, with clean inputs of all classes, so part of STRIP's advantage may come from the target class itself.
+
+\subsection{An attacker who also knows the STRIP-type checks}\label{sec:em}
+By Kerckhoffs' principle a detector should remain effective when the attacker knows it. We therefore add \emph{EntropyMatch}, which adds to MarginMatch (not to NoiseMatch) a penalty on blending entropy: in each step, eight triggered and eight clean training images are each blended with four clean images of the attacker, and the sorted mean prediction entropies of the blended triggered inputs are matched to those of the blended clean inputs (quantile matching as in Eq.~(2), weight 100, noiseless). EntropyMatch lowers faithful STRIP from 0.83 to 0.63 ($\Delta=-0.20$, $p<0.001$), the countermeasure to 0.57, and the margin and noise detectors to 0.55 and 0.57; at a 5\% false alarm rate every detector catches only 7--8\% of triggered inputs, which is not significantly above the 5\% of a random detector (Wilcoxon test over the 30 runs, $p\ge0.12$). The AUROCs, however, stay above 0.5 (STRIP 0.63). The attack keeps an ASR of 83\% ($-8$ points) and even raises clean accuracy to 69\% ($+5$ points). An attacker who controls training and knows all four detectors can thus make every input-level detector we tested useless at a practical operating point, although not blind. The weakest point is the Q-FGSM-v trigger, where EntropyMatch costs 14 points of ASR; for the patch and UAP triggers it costs at most 6.
+
+\subsection{The weak-backdoor regime}\label{sec:weak}
+Table~\ref{tab:weak} and Fig.~\ref{fig:auroc}(b) summarise the weak regime. With 10\% poisoning and shorter training, ASR drops to $67\pm15\%$ and, unlike in the strong regime, triggered inputs are slightly \emph{less} confident than clean inputs ($\bar z_m=-0.32$), with two of the five UAP seeds in the opposite direction. The signal is too weak for the shadow-trained detectors: all AUROCs stay between 0.48 and 0.64, the TPR@5\% stays at or below 7\% for every detector, and even the oracle reaches only 0.62 from the margin. Once confidence is removed, the shadow-trained noise detector finds no usable signal (residual detector $0.50\pm0.05$, matched pairs $0.52\pm0.05$), although the oracle on the residual features still reaches 0.58--0.59; the weak shadow backdoor (39\% ASR) is too weak to show the detector where this signal lies. MarginMatch again halves the confidence shift ($-0.32$ to $-0.17$), lowers the margin oracle to 0.53 and raises ASR to 78\% ($p=0.048$, 15 pairs), but in this regime the adaptive attackers cost clean accuracy (71\% to 68\% for MarginMatch, $p=0.06$, and to 66\% for NoiseMatch, $p=0.006$). Because it now pushes triggered inputs towards \emph{higher} confidence, it makes them more stable under blending, and STRIP improves from 0.52 to 0.64 against it ($p=0.04$). The interplay with STRIP therefore depends on the regime: with a strong backdoor, MarginMatch lowers STRIP's AUROC slightly and not significantly; with a weak backdoor, it raises it.
+
+\begin{table}[t]
+\centering
+\caption{Weak-backdoor regime (10\% poisoning, five seeds), pooled over triggers and seeds. Columns as in Table~\ref{tab:main}.}
+\label{tab:weak}
+\small
+\begin{tabular}{lrrrcccc}
+\toprule
+Attacker & CA & ASR & $\bar z_m$ & Margin & Noise resp. & STRIP & Counterm. \\
+\midrule
+Baseline & 71$\pm$3 & 67$\pm$15 & $-$0.32 & 0.55$\pm$0.12 & 0.56$\pm$0.10 & 0.52$\pm$0.17 & 0.56$\pm$0.14 \\
+MarginMatch & 68$\pm$4 & 78$\pm$15 & $-$0.17 & 0.54$\pm$0.05 & 0.55$\pm$0.05 & 0.64$\pm$0.12 & 0.48$\pm$0.11 \\
+NoiseMatch & 66$\pm$5 & 69$\pm$22 & $-$0.24 & 0.55$\pm$0.07 & 0.57$\pm$0.06 & 0.58$\pm$0.19 & 0.52$\pm$0.13 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Device-calibrated noise}\label{sec:device}
+To test whether our conclusions depend on the uniform noise model, we repeated the strong-regime experiment for ten seeds with per-qubit noise taken from a calibration snapshot of the 127-qubit IBM Sherbrooke processor (the offline FakeSherbrooke backend of qiskit-ibm-runtime): the $T_1$, $T_2$, single- and two-qubit gate errors and durations, and readout errors of a connected ten-qubit region with low two-qubit error found by a greedy search (median $T_1=268\,\mu$s, $T_2=229\,\mu$s, median ECR error $5.2\times10^{-3}$ against $p_2=3\times10^{-3}$ in the uniform model). Errors and durations are mapped per qubit as in the uniform model (two \texttt{sx} pulses per rotation, two ECR gates of 533\,ns per qubit and CNOT ring), and the two readout qubits get a symmetric readout error of 0.4\% and 0.9\%, which folding does not amplify and the uniform model lacks. Routing is not modelled: the region is a linear chain on which only 9 of the 60 CNOTs act on coupled qubits (at most 18 in any wire order), so SWAPs would multiply the two-qubit gate count and this check is an optimistic lower bound on the device noise. Table~\ref{tab:device} shows the result. Compared with the uniform model on the same seeds, the device noise costs every attacker 4--6 points of clean accuracy and 7--8 points of ASR ($p<0.001$), and it makes the plain backdoor harder to detect from confidence (margin AUROC 0.59 instead of 0.65), while faithful STRIP is virtually unchanged (0.83, $\Delta=-0.006$). The qualitative picture is the same: all three adaptive attackers lower the margin and noise-response detectors significantly ($p\le0.036$), NoiseMatch and EntropyMatch also lower STRIP (to 0.76 and 0.63), and at 5\% false alarms the margin detector catches only 5--7\% of triggered inputs against every adaptive attacker.
+
+\begin{table}[t]
+\centering
+\caption{Device-calibrated noise (IBM Sherbrooke calibration), strong regime, ten seeds, pooled over triggers: CA and ASR (\%) and detection AUROC, mean$\pm$std. $^{*}$ marks a significant difference from the baseline (two-sided Wilcoxon signed-rank test on 30 pairs, $p<0.05$, uncorrected).}
+\label{tab:device}
+\small
+\begin{tabular}{lrrccccc}
+\toprule
+Attacker & CA & ASR & Margin & Noise resp. & Residual & STRIP & Counterm. \\
+\midrule
+Baseline & 59$\pm$4 & 83$\pm$6 & 0.59$\pm$0.12 & 0.61$\pm$0.11 & 0.57$\pm$0.08 & 0.83$\pm$0.11 & 0.72$\pm$0.17 \\
+MarginMatch & 60$\pm$5 & 80$\pm$6$^{*}$ & 0.55$\pm$0.07$^{*}$ & 0.57$\pm$0.07$^{*}$ & 0.56$\pm$0.07 & 0.77$\pm$0.11 & 0.67$\pm$0.13 \\
+NoiseMatch & 61$\pm$5$^{*}$ & 80$\pm$5$^{*}$ & 0.55$\pm$0.07$^{*}$ & 0.56$\pm$0.06$^{*}$ & 0.54$\pm$0.05$^{*}$ & 0.76$\pm$0.10$^{*}$ & 0.66$\pm$0.12 \\
+EntropyMatch & 63$\pm$6$^{*}$ & 75$\pm$8$^{*}$ & 0.53$\pm$0.07$^{*}$ & 0.55$\pm$0.07$^{*}$ & 0.53$\pm$0.05$^{*}$ & 0.63$\pm$0.14$^{*}$ & 0.58$\pm$0.11$^{*}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Discussion and limitations}\label{sec:discussion}
+Our results support three conclusions. First, confidence- and noise-based per-input detectors can detect a strong QNN backdoor under NISQ noise, but only moderately (AUROC about 0.65, TPR@5\% about 12\%), and an attacker who knows them lowers them, significantly for the margin detector, to AUROCs of 0.56--0.60 and a near-chance TPR at 5\% false alarms, at no cost in clean accuracy in the strong regime. Second, the noise response of a QNN is to a large extent a function of its confidence; it adds a small signal beyond confidence, which a shadow-trained detector exploits for strong backdoors but not for weak ones, so noise-based detectors should always be evaluated after controlling for confidence. Third, a faithful STRIP check is the most robust detector against attackers who target confidence and noise, but an attacker who also matches blending entropy (EntropyMatch) evades it too; at a 5\% false alarm rate no input-level detector we tested does significantly better than chance against an attacker who knows all of them and controls training. A check with per-qubit device-calibrated noise (without routing) gives the same picture.
+
+The study has clear limitations. All results come from simulation with a Pauli-twirled noise model (uniform, plus a device-calibrated check without routing, Section~\ref{sec:device}), one dataset and one circuit family with 180 parameters; the variance between seeds is large, so we rely on paired tests rather than on single comparisons. The models are weak (59--72\% clean accuracy under noise), and stronger QNNs with sharper outputs may be easier to protect. Our UAP and Q-FGSM-v triggers are simplified versions of the attacks used in \cite{zhao2025quap,zhang2026dose}, and the defender's shadow uses a single patch trigger with the victim's poisoning rate. Amplitude-encoding a 256-dimensional input on hardware requires a deep state-preparation circuit whose noise we do not model, so our results describe QNNs whose encoding is cheap or error-corrected rather than today's devices end to end. Unitary folding is modelled to first order by scaling error rates. EntropyMatch and NoiseMatch use noiseless or single-trajectory estimates of the statistics they match, which may be why they do not remove the signal completely. Each noisy output averages only four Pauli trajectories; this extra per-input variance can dilute a small noise signal, so an exact simulation might give a somewhat higher residual AUROC than 0.59. We do not correct the 21 tests of Table~\ref{tab:stats} for multiple comparisons, so effects with $p$ near 0.03 should be read as suggestive. Faithful STRIP is not standardised per class, so its AUROC may partly reflect differences between the target class and the other classes. Finally, our detectors decide per input and are not directly comparable with model-level verdicts such as those of Zhang et al.\ \cite{zhang2026dose}.

@@ -1,0 +1,50 @@
+\documentclass[3p,times]{elsarticle}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\journal{Computers \& Security}
+
+\begin{document}
+
+\begin{frontmatter}
+
+\title{MarginMatch: Evading Confidence- and Noise-Based Backdoor Detection in Quantum Neural Networks under NISQ Noise}
+
+\author[itu]{Ali Enes G\"{o}k\corref{cor1}}
+\ead{gokal22@itu.edu.tr}
+\author[itu]{Ahmet Hakan G\"{o}k\c{s}enli}
+\ead{goksenli22@itu.edu.tr}
+\cortext[cor1]{Corresponding author}
+\affiliation[itu]{organization={Department of Computer Engineering, Istanbul Technical University},
+            city={Istanbul}, postcode={34469}, country={T\"{u}rkiye}}
+
+\begin{abstract}
+Quantum neural networks (QNNs) obtained from third parties can carry backdoors. We test input-level detectors that read a QNN's confidence or its response to extra device noise, and an attacker who knows them. We propose MarginMatch, a training-time attack that matches the confidence margins of triggered inputs to clean ones. In an 8+2-qubit QNN on four-class MNIST, simulated with $T_1/T_2$ relaxation, gate errors and finite shots, a strong backdoor makes triggered inputs more confident than clean ones, and margin and noise-response detectors reach an AUROC of 0.65. MarginMatch and a noise-aware variant lower them (to 0.56--0.60; significantly for the margin detector) while keeping clean accuracy and 88\% attack success. The noise response adds little beyond confidence. Faithful STRIP resists these attackers best (0.83 to 0.75--0.77), but an attacker who also matches blending entropy lowers it to 0.63 and every detector to near-chance detection at 5\% false alarms.
+\end{abstract}
+
+\begin{keyword}
+quantum neural networks \sep backdoor attacks \sep adaptive attacks \sep backdoor detection \sep NISQ noise
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sec_intro}
+\input{sec_related}
+\input{sec_method}
+\input{sec_analysis}
+\input{sec_conclusion}
+
+\renewcommand{\bibfont}{\footnotesize\linespread{0.96}\selectfont}
+\setlength{\bibsep}{0pt}
+\bibliographystyle{elsarticle-num}
+\nocite{*}
+\bibliography{refs}
+
+\end{document}

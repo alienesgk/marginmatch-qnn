@@ -1,0 +1,28 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{positioning,calc,arrows.meta}
+\begin{document}
+\begin{tikzpicture}[font=\small,
+  >=Stealth,
+  box/.style={draw,rounded corners=2pt,fill=black!4,minimum height=1.0cm,minimum width=2.7cm,align=center,inner sep=3pt},
+  wide/.style={draw,rounded corners=2pt,minimum height=0.8cm,align=center,inner sep=3pt},
+  every path/.style={line width=0.6pt}]
+  % main chain
+  \node[box] (a) {Attacker\\{\footnotesize (MarginMatch, NoiseMatch,}\\{\footnotesize EntropyMatch)}};
+  \node[box,right=0.7cm of a] (b) {Poisoned\\training data};
+  \node[box,right=0.7cm of b] (c) {Attacker-controlled\\QNN training};
+  \node[box,right=0.7cm of c] (d) {Backdoored\\QNN};
+  \node[box,right=0.7cm of d] (e) {Defender's input-level\\detectors};
+  \draw[->] (a)--(b); \draw[->] (b)--(c); \draw[->] (c)--(d); \draw[->] (d)--(e);
+  % feedback loop
+  \draw[->] (e.north) -- ++(0,0.75) -| node[pos=0.25,above,fill=white,inner sep=1.5pt]{The attacker knows the detection rules and adapts to them during training} (a.north);
+  % noise
+  \node[wide,below=0.9cm of $(d.south)!0.5!(e.south)$,minimum width=4.3cm] (n) {Simulated device noise:\\ $T_1$, $T_2$, gate errors, shots};
+  \draw[->] (n.north -| d.south) -- (d.south);
+  \draw[->] (n.north -| e.south) -- (e.south);
+  % detector families
+  \node[wide,dashed,below=0.9cm of $(b.south)!0.5!(c.south)$,minimum width=6.2cm,font=\footnotesize] (cm) {\textbf{Detectors.} Margin, noise response: targeted by all three attackers\\STRIP, STRIP-inspired countermeasure: targeted by EntropyMatch\\All trained or calibrated on the defender's own data and shadow model};
+\end{tikzpicture}
+\end{document}

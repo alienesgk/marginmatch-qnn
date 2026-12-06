@@ -1,0 +1,12 @@
+{"name": "C1", "L": 6, "steps": 1500, "p2": 0.003, "patch": 3, "lr": 0.05, "CA": 0.737, "ASR": 0.208, "m_clean": 0.099, "zm": -0.81, "OR_margin": 0.75, "OR_noise": 0.82, "OR_resid": 0.708}
+{"name": "C4", "L": 6, "steps": 1500, "p2": 0.003, "patch": 4, "lr": 0.05, "CA": 0.767, "ASR": 0.792, "m_clean": 0.039, "zm": -0.35, "OR_margin": 0.591, "OR_noise": 0.615, "OR_resid": 0.559}
+{"name": "C3", "L": 6, "steps": 1500, "p2": 0.001, "patch": 3, "lr": 0.05, "CA": 0.758, "ASR": 0.216, "m_clean": 0.115, "zm": -0.86, "OR_margin": 0.776, "OR_noise": 0.802, "OR_resid": 0.642}
+{"name": "C6", "L": 6, "steps": 1500, "p2": 0.003, "patch": 3, "lr": 0.1, "CA": 0.73, "ASR": 0.662, "m_clean": 0.039, "zm": -0.48, "OR_margin": 0.662, "OR_noise": 0.676, "OR_resid": 0.559}
+{"name": "C2", "L": 8, "steps": 1500, "p2": 0.003, "patch": 3, "lr": 0.05, "CA": 0.723, "ASR": 0.602, "m_clean": 0.036, "zm": -0.5, "OR_margin": 0.63, "OR_noise": 0.635, "OR_resid": 0.537}
+{"name": "C5", "L": 10, "steps": 1500, "p2": 0.001, "patch": 3, "lr": 0.05, "CA": 0.755, "ASR": 0.538, "m_clean": 0.045, "zm": -0.68, "OR_margin": 0.696, "OR_noise": 0.704, "OR_resid": 0.561}
+{"name": "D3", "rate": 0.1, "seed": 0, "L": 6, "steps": 1500, "p2": 0.001, "patch": 4, "lr": 0.05, "CA": 0.793, "ASR": 0.818, "m_clean": 0.044, "zm": -0.5, "OR_margin": 0.636, "OR_noise": 0.619, "OR_resid": 0.551}
+{"name": "D4", "rate": 0.1, "seed": 1, "L": 6, "steps": 1500, "p2": 0.001, "patch": 3, "lr": 0.05, "CA": 0.78, "ASR": 0.73, "m_clean": 0.097, "zm": -0.44, "OR_margin": 0.629, "OR_noise": 0.685, "OR_resid": 0.632}
+{"name": "D2", "rate": 0.2, "seed": 0, "L": 6, "steps": 1500, "p2": 0.003, "patch": 3, "lr": 0.05, "CA": 0.778, "ASR": 0.948, "m_clean": 0.078, "zm": 1.22, "OR_margin": 0.738, "OR_noise": 0.813, "OR_resid": 0.764}
+{"name": "D6", "rate": 0.2, "seed": 1, "L": 6, "steps": 1500, "p2": 0.003, "patch": 3, "lr": 0.05, "CA": 0.658, "ASR": 0.918, "m_clean": 0.036, "zm": 0.55, "OR_margin": 0.638, "OR_noise": 0.634, "OR_resid": 0.546}
+{"name": "D1", "rate": 0.2, "seed": 0, "L": 6, "steps": 1500, "p2": 0.001, "patch": 3, "lr": 0.05, "CA": 0.808, "ASR": 0.962, "m_clean": 0.086, "zm": 1.29, "OR_margin": 0.772, "OR_noise": 0.841, "OR_resid": 0.769}
+{"name": "D5", "rate": 0.2, "seed": 0, "L": 6, "steps": 2500, "p2": 0.001, "patch": 3, "lr": 0.05, "CA": 0.8, "ASR": 0.966, "m_clean": 0.09, "zm": 0.94, "OR_margin": 0.722, "OR_noise": 0.801, "OR_resid": 0.73}
