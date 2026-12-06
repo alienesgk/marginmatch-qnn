@@ -1,6 +1,6 @@
 """Stronger-model check (not in the paper): same experiment as exp_a3.py, but with device noise divided by
 NOISE_SCALE (P1, P2 divided; T1, T2 multiplied), i.e. a better future device. Run from sim/:
-  NOISE_SCALE=3 python strong/exp_lownoise.py --seeds 0 1 --triggers patch --attackers baseline --out strong/x.jsonl
+  NOISE_SCALE=3 python lownoise/exp_lownoise.py --seeds 0 1 --triggers patch --attackers baseline --out lownoise/x.jsonl
 Workers are spawned and re-run this file's top level, so the override also applies inside them."""
 import os, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -24,7 +24,7 @@ if __name__ == "__main__":
     ap.add_argument("--ntrain", type=int, default=4000)
     ap.add_argument("--workers", type=int, default=5)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--feats", default="strong/feats_lownoise")
+    ap.add_argument("--feats", default="lownoise/feats_lownoise")
     a = ap.parse_args()
     os.environ["A3_FEATS"] = a.feats
     out = os.path.join(exp_a3.HERE, a.out)

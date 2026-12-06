@@ -8,7 +8,7 @@ Ali Enes Gök and Ahmet Hakan Gökşenli (Group 14).
   (`exp_a3.py`), post-hoc detectors, statistics and table/figure builders. See `sim/README.md` for the exact
   commands behind every table of the paper.
 - `sim/results_*.jsonl` – one JSON line per (seed, trigger, attacker) run; `stats_*.md` – paired Wilcoxon tests.
-- `sim/strong/` – lower-noise check (device noise divided by 3, `NOISE_SCALE=3 python strong/exp_lownoise.py ...`),
+- `sim/lownoise/` – lower-noise check (device noise divided by 3, `NOISE_SCALE=3 python lownoise/exp_lownoise.py ...`),
   results in `main_lown3.jsonl`; depth/training pilots in `pilot_*.jsonl`.
 - `paper/` – LaTeX source (elsarticle) and the compiled `main.pdf`.
 
