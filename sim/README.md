@@ -30,3 +30,10 @@ Note: the weak-regime files (results_a3_rate10*, feats_rate10/) were produced by
     python stats_sherbrooke.py                       # ../paper/tab_device.tex, stats_sherbrooke.md
 qsim.py reads the calibration from the QSIM_CALIB environment variable (per-qubit T1/T2, gate errors and
 durations, readout error on the two readout wires); routing of non-adjacent CNOTs is not modelled.
+
+## Lower-noise check (limitations paragraph, Section 4)
+Same experiment with all device noise divided by 3 (p1, p2 divided; T1, T2 multiplied), seeds 0-4:
+
+    NOISE_SCALE=3 python strong/exp_lownoise.py --out strong/main_lown3.jsonl --workers 12
+
+Results in `strong/main_lown3.jsonl` (60 runs). `strong/pilot_*.jsonl`: pilots with deeper circuits (8-12 layers) and longer training at the original noise, which lowered clean accuracy, and with noise divided by 3 and 10.
